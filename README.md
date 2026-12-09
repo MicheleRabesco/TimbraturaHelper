@@ -1,5 +1,7 @@
 # WebSTAMP & HR Next — Countdown Uscita
 
+**Versione attuale:** `v1.0.0` ([Changelog](CHANGELOG.md))
+
 Estensione browser (Manifest V3 per **Chrome**, **Edge**, **Brave** e altri browser Chromium) che calcola e mostra in tempo reale quanto tempo manca per poter timbrare l'uscita, sia in **smart working** che in **ufficio**.
 
 ---

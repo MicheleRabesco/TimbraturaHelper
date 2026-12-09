@@ -19,6 +19,7 @@
   let tickTimer = null;
 
   const els = {
+    appVersion: document.getElementById("appVersion"),
     sourceSubtitle: document.getElementById("sourceSubtitle"),
     authWarning: document.getElementById("authWarning"),
     statusSection: document.getElementById("statusSection"),
@@ -180,6 +181,10 @@
   });
 
   async function init() {
+    const manifest = chrome.runtime.getManifest();
+    if (els.appVersion && manifest && manifest.version) {
+      els.appVersion.textContent = `v${manifest.version}`;
+    }
     await loadCachedState();
     refreshLive();
     tickTimer = setInterval(render, 1000);
