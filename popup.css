@@ -94,6 +94,12 @@ body {
   color: #7f1d1d;
 }
 
+.auth-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
 .timer-panel {
   border-radius: 8px;
   padding: 14px 12px;

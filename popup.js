@@ -3,6 +3,7 @@
 
   const {
     WEBSTAMP_ORIGIN,
+    HRNEXT_URL,
     DEFAULT_SETTINGS,
     computeExitStatus,
     formatTime,
@@ -14,9 +15,11 @@
   let currentStamps = [];
   let currentSettings = Object.assign({}, DEFAULT_SETTINGS);
   let authRequired = false;
+  let activeSource = null;
   let tickTimer = null;
 
   const els = {
+    sourceSubtitle: document.getElementById("sourceSubtitle"),
     authWarning: document.getElementById("authWarning"),
     statusSection: document.getElementById("statusSection"),
     timerPanel: document.getElementById("timerPanel"),
@@ -29,7 +32,9 @@
     exitNote: document.getElementById("exitNote"),
     refreshBtn: document.getElementById("refreshBtn"),
     openSiteBtn: document.getElementById("openSiteBtn"),
+    openHrNextBtn: document.getElementById("openHrNextBtn"),
     loginBtn: document.getElementById("loginBtn"),
+    loginHrBtn: document.getElementById("loginHrBtn"),
     settingsForm: document.getElementById("settingsForm"),
     minStartInput: document.getElementById("minStartInput"),
     hoursInput: document.getElementById("hoursInput"),
@@ -42,6 +47,10 @@
     chrome.tabs.create({ url: WEBSTAMP_URL });
   }
 
+  function openHrNext() {
+    chrome.tabs.create({ url: HRNEXT_URL });
+  }
+
   function populateSettingsForm(settings) {
     els.minStartInput.value = settings.minStartTime || "08:00";
     const totalMin = Number(settings.durationMinutes) || 510;
@@ -51,6 +60,14 @@
   }
 
   function render() {
+    if (activeSource === "hrnext") {
+      els.sourceSubtitle.textContent = "Fonte: HR Next (Ufficio)";
+    } else if (activeSource === "webstamp") {
+      els.sourceSubtitle.textContent = "Fonte: WebSTAMP (Smart)";
+    } else {
+      els.sourceSubtitle.textContent = "Countdown Uscita";
+    }
+
     if (authRequired) {
       els.authWarning.classList.remove("hidden");
       els.statusSection.classList.add("hidden");
@@ -116,11 +133,12 @@
   async function loadCachedState() {
     const [syncData, localData] = await Promise.all([
       chrome.storage.sync.get(DEFAULT_SETTINGS),
-      chrome.storage.local.get(["stamps", "authRequired"])
+      chrome.storage.local.get(["stamps", "authRequired", "activeSource"])
     ]);
     currentSettings = Object.assign({}, DEFAULT_SETTINGS, syncData);
     currentStamps = Array.isArray(localData.stamps) ? localData.stamps : [];
     authRequired = Boolean(localData.authRequired);
+    activeSource = localData.activeSource || null;
     populateSettingsForm(currentSettings);
     render();
   }
@@ -129,6 +147,7 @@
     const res = await chrome.runtime.sendMessage({ type: "REFRESH_STAMPS" });
     if (res) {
       authRequired = Boolean(res.authRequired);
+      activeSource = res.activeSource || null;
       if (Array.isArray(res.stamps)) {
         currentStamps = res.stamps;
       }
@@ -137,7 +156,9 @@
   }
 
   els.openSiteBtn.addEventListener("click", openWebStamp);
+  els.openHrNextBtn.addEventListener("click", openHrNext);
   els.loginBtn.addEventListener("click", openWebStamp);
+  els.loginHrBtn.addEventListener("click", openHrNext);
   els.refreshBtn.addEventListener("click", refreshLive);
 
   els.settingsForm.addEventListener("submit", async (e) => {

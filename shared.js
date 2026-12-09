@@ -7,6 +7,8 @@
 
   const WEBSTAMP_ORIGIN = "https://timbratureweb.gruppoalmaviva.it";
   const TODAY_API_URL = `${WEBSTAMP_ORIGIN}/api/stamp/today`;
+  const HRNEXT_ORIGIN = "https://gestionepresenze-timelight.gruppoalmaviva.it";
+  const HRNEXT_URL = `${HRNEXT_ORIGIN}/main-rest-api/main-frontend/index.html#/DMTL_Classic?functionName=DMTL_Classic`;
 
   const DEFAULT_SETTINGS = {
     minStartTime: "08:00",
@@ -205,9 +207,41 @@
     };
   }
 
+  /**
+   * Parses HR Next ServletTimbrature HTML for clock-in/out times (HH:MM).
+   * Returns normalized stamp objects compatible with computeExitStatus().
+   */
+  function parseHrNextHtml(html, refDate = new Date()) {
+    if (!html || typeof html !== "string") return [];
+    const stamps = [];
+    const datePrefix = getDateKey(refDate);
+
+    const entMatches = html.matchAll(/id=["']timbr_E_ora_\d+["'][^>]*>\s*(\d{2}:\d{2})\s*</gi);
+    for (const m of entMatches) {
+      stamps.push({
+        date: `${datePrefix}T${m[1]}:00`,
+        mode: "E",
+        hasSeconds: false
+      });
+    }
+
+    const exitMatches = html.matchAll(/id=["']timbr_U_ora_\d+["'][^>]*>\s*(\d{2}:\d{2})\s*</gi);
+    for (const m of exitMatches) {
+      stamps.push({
+        date: `${datePrefix}T${m[1]}:00`,
+        mode: "U",
+        hasSeconds: false
+      });
+    }
+
+    return stamps;
+  }
+
   globalScope.WebStampShared = {
     WEBSTAMP_ORIGIN,
     TODAY_API_URL,
+    HRNEXT_ORIGIN,
+    HRNEXT_URL,
     DEFAULT_SETTINGS,
     parseLocalIso,
     buildTimeOnDate,
@@ -215,6 +249,7 @@
     formatCountdown,
     getDateKey,
     computeExitStatus,
-    formatBadge
+    formatBadge,
+    parseHrNextHtml
   };
 })(typeof self !== "undefined" ? self : window);
