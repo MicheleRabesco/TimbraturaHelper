@@ -41,7 +41,7 @@ Estensione browser (Manifest V3 per **Chrome**, **Edge**, **Brave** e altri brow
 
 **Opzione B — Con Git:**
 ```bash
-git clone https://github.com/MicheleRabesco/webstamp-countdown-extension.git
+git clone https://github.com/MicheleRabesco/TimbraturaHelper.git
 ```
 
 ### 2. Caricala nel browser
