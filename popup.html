@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WebSTAMP Countdown</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="title-group">
+        <h1>WebSTAMP</h1>
+        <span class="subtitle">Countdown Uscita</span>
+      </div>
+      <div class="header-actions">
+        <button id="refreshBtn" class="icon-btn" title="Aggiorna ora">↻</button>
+        <button id="openSiteBtn" class="link-btn">Apri sito</button>
+      </div>
+    </header>
+
+    <section id="authWarning" class="card card-warning hidden">
+      <p class="card-title">Sessione non attiva</p>
+      <p class="card-desc">Effettua il login su WebSTAMP per leggere le timbrature di oggi.</p>
+      <button id="loginBtn" class="primary-btn">Accedi a WebSTAMP</button>
+    </section>
+
+    <section id="statusSection">
+      <div id="timerPanel" class="timer-panel is-neutral">
+        <div id="statusLabel" class="status-label">Caricamento...</div>
+        <div id="countdownValue" class="countdown-value">--:--:--</div>
+        <div id="statusSub" class="status-sub"></div>
+      </div>
+
+      <div class="metrics">
+        <div class="metric">
+          <div class="metric-label">Ingresso</div>
+          <div id="entranceVal" class="metric-value">--:--</div>
+          <div id="entranceNote" class="metric-note"></div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Uscita consentita</div>
+          <div id="exitVal" class="metric-value">--:--</div>
+          <div id="exitNote" class="metric-note"></div>
+        </div>
+      </div>
+    </section>
+
+    <details class="settings">
+      <summary>Impostazioni calcolo</summary>
+      <form id="settingsForm" class="settings-form">
+        <label class="field">
+          <span>Orario minimo inizio conteggio</span>
+          <input id="minStartInput" type="time" required>
+        </label>
+
+        <div class="field">
+          <span>Durata giornata lavorativa</span>
+          <div class="duration-row">
+            <label class="inline-input">
+              <input id="hoursInput" type="number" min="1" max="16" required>
+              <span>ore</span>
+            </label>
+            <label class="inline-input">
+              <input id="minutesInput" type="number" min="0" max="59" required>
+              <span>min</span>
+            </label>
+          </div>
+        </div>
+
+        <label class="checkbox-field">
+          <input id="notifyInput" type="checkbox">
+          <span>Invia notifica desktop quando posso uscire</span>
+        </label>
+
+        <div class="settings-actions">
+          <button type="submit" class="primary-btn">Salva</button>
+          <span id="saveMsg" class="save-msg"></span>
+        </div>
+      </form>
+    </details>
+  </div>
+
+  <script src="shared.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

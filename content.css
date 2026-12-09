@@ -1,0 +1,110 @@
+#webstamp-countdown-box .wsc-body {
+  padding: 14px 16px;
+}
+
+#webstamp-countdown-box .wsc-header-actions {
+  float: right;
+  margin-top: -2px;
+}
+
+#webstamp-countdown-box .wsc-refresh-btn {
+  background: transparent;
+  border: 1px solid #d2d6de;
+  border-radius: 3px;
+  color: #444;
+  cursor: pointer;
+  font-size: 12px;
+  padding: 2px 8px;
+  transition: background-color 0.15s ease;
+}
+
+#webstamp-countdown-box .wsc-refresh-btn:hover {
+  background-color: #f4f4f4;
+}
+
+#webstamp-countdown-box .wsc-timer-panel {
+  border-radius: 4px;
+  padding: 14px 16px;
+  text-align: center;
+  margin-bottom: 12px;
+  border: 1px solid transparent;
+}
+
+#webstamp-countdown-box .wsc-timer-panel.is-working {
+  background-color: #eff6ff;
+  border-color: #bfdbfe;
+  color: #1e3a8a;
+}
+
+#webstamp-countdown-box .wsc-timer-panel.is-soon {
+  background-color: #fffbeb;
+  border-color: #fde68a;
+  color: #92400e;
+}
+
+#webstamp-countdown-box .wsc-timer-panel.is-ready {
+  background-color: #f0fdf4;
+  border-color: #bbf7d0;
+  color: #166534;
+}
+
+#webstamp-countdown-box .wsc-timer-panel.is-neutral {
+  background-color: #f8fafc;
+  border-color: #e2e8f0;
+  color: #475569;
+}
+
+#webstamp-countdown-box .wsc-status-label {
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  margin-bottom: 4px;
+}
+
+#webstamp-countdown-box .wsc-countdown-value {
+  font-size: 32px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+
+#webstamp-countdown-box .wsc-subtext {
+  font-size: 12px;
+  margin-top: 4px;
+  opacity: 0.85;
+}
+
+#webstamp-countdown-box .wsc-metrics {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+#webstamp-countdown-box .wsc-metric {
+  flex: 1 1 120px;
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 4px;
+  padding: 8px 10px;
+}
+
+#webstamp-countdown-box .wsc-metric-label {
+  font-size: 11px;
+  color: #6b7280;
+  text-transform: uppercase;
+  margin-bottom: 2px;
+}
+
+#webstamp-countdown-box .wsc-metric-value {
+  font-size: 16px;
+  font-weight: 600;
+  color: #111827;
+  font-variant-numeric: tabular-nums;
+}
+
+#webstamp-countdown-box .wsc-metric-note {
+  font-size: 11px;
+  color: #6b7280;
+  margin-top: 2px;
+}

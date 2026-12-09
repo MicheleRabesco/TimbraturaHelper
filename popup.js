@@ -1,0 +1,168 @@
+(function () {
+  "use strict";
+
+  const {
+    WEBSTAMP_ORIGIN,
+    DEFAULT_SETTINGS,
+    computeExitStatus,
+    formatTime,
+    formatCountdown
+  } = window.WebStampShared;
+
+  const WEBSTAMP_URL = `${WEBSTAMP_ORIGIN}/#!/`;
+
+  let currentStamps = [];
+  let currentSettings = Object.assign({}, DEFAULT_SETTINGS);
+  let authRequired = false;
+  let tickTimer = null;
+
+  const els = {
+    authWarning: document.getElementById("authWarning"),
+    statusSection: document.getElementById("statusSection"),
+    timerPanel: document.getElementById("timerPanel"),
+    statusLabel: document.getElementById("statusLabel"),
+    countdownValue: document.getElementById("countdownValue"),
+    statusSub: document.getElementById("statusSub"),
+    entranceVal: document.getElementById("entranceVal"),
+    entranceNote: document.getElementById("entranceNote"),
+    exitVal: document.getElementById("exitVal"),
+    exitNote: document.getElementById("exitNote"),
+    refreshBtn: document.getElementById("refreshBtn"),
+    openSiteBtn: document.getElementById("openSiteBtn"),
+    loginBtn: document.getElementById("loginBtn"),
+    settingsForm: document.getElementById("settingsForm"),
+    minStartInput: document.getElementById("minStartInput"),
+    hoursInput: document.getElementById("hoursInput"),
+    minutesInput: document.getElementById("minutesInput"),
+    notifyInput: document.getElementById("notifyInput"),
+    saveMsg: document.getElementById("saveMsg")
+  };
+
+  function openWebStamp() {
+    chrome.tabs.create({ url: WEBSTAMP_URL });
+  }
+
+  function populateSettingsForm(settings) {
+    els.minStartInput.value = settings.minStartTime || "08:00";
+    const totalMin = Number(settings.durationMinutes) || 510;
+    els.hoursInput.value = Math.floor(totalMin / 60);
+    els.minutesInput.value = totalMin % 60;
+    els.notifyInput.checked = Boolean(settings.notifyOnReady);
+  }
+
+  function render() {
+    if (authRequired) {
+      els.authWarning.classList.remove("hidden");
+      els.statusSection.classList.add("hidden");
+      return;
+    }
+
+    els.authWarning.classList.add("hidden");
+    els.statusSection.classList.remove("hidden");
+
+    const status = computeExitStatus(currentStamps, currentSettings, new Date());
+    els.timerPanel.className = "timer-panel";
+
+    const totalMin = Number(currentSettings.durationMinutes) || 510;
+    const durationLabel = `${Math.floor(totalMin / 60)}h ${String(totalMin % 60).padStart(2, "0")}m`;
+
+    if (status.state === "no_stamps") {
+      els.timerPanel.classList.add("is-neutral");
+      els.statusLabel.textContent = "Nessuna timbratura oggi";
+      els.countdownValue.textContent = "--:--:--";
+      els.statusSub.textContent = "Timbra l'ingresso su WebSTAMP per iniziare.";
+      els.entranceVal.textContent = "--:--";
+      els.entranceNote.textContent = "";
+      els.exitVal.textContent = "--:--";
+      els.exitNote.textContent = `Regola: ${durationLabel}`;
+      return;
+    }
+
+    els.entranceVal.textContent = status.firstEntrance
+      ? formatTime(status.firstEntrance, status.hasSeconds)
+      : "--:--";
+    els.entranceNote.textContent = status.clampedToMinStart
+      ? `Conteggio dalle ${currentSettings.minStartTime}`
+      : "";
+
+    els.exitVal.textContent = status.targetExit
+      ? formatTime(status.targetExit, status.hasSeconds)
+      : "--:--";
+    els.exitNote.textContent = `Durata: ${durationLabel}`;
+
+    if (status.state === "exited") {
+      els.timerPanel.classList.add("is-neutral");
+      els.statusLabel.textContent = "Uscita già timbrata";
+      els.countdownValue.textContent = formatTime(status.lastExit, status.hasSeconds);
+      els.statusSub.textContent = "Ultima timbratura di uscita registrata oggi.";
+      return;
+    }
+
+    if (status.state === "ready") {
+      els.timerPanel.classList.add("is-ready");
+      els.statusLabel.textContent = "Puoi timbrare l'uscita!";
+      els.countdownValue.textContent = `+${formatCountdown(Math.abs(status.remainingMs))}`;
+      els.statusSub.textContent = `Orario minimo raggiunto (${formatTime(status.targetExit, status.hasSeconds)}).`;
+      return;
+    }
+
+    const isSoon = status.remainingMs <= 15 * 60 * 1000;
+    els.timerPanel.classList.add(isSoon ? "is-soon" : "is-working");
+    els.statusLabel.textContent = "Tempo rimanente all'uscita";
+    els.countdownValue.textContent = formatCountdown(status.remainingMs);
+    els.statusSub.textContent = `Uscita dalle ${formatTime(status.targetExit, status.hasSeconds)}`;
+  }
+
+  async function loadCachedState() {
+    const [syncData, localData] = await Promise.all([
+      chrome.storage.sync.get(DEFAULT_SETTINGS),
+      chrome.storage.local.get(["stamps", "authRequired"])
+    ]);
+    currentSettings = Object.assign({}, DEFAULT_SETTINGS, syncData);
+    currentStamps = Array.isArray(localData.stamps) ? localData.stamps : [];
+    authRequired = Boolean(localData.authRequired);
+    populateSettingsForm(currentSettings);
+    render();
+  }
+
+  async function refreshLive() {
+    const res = await chrome.runtime.sendMessage({ type: "REFRESH_STAMPS" });
+    if (res) {
+      authRequired = Boolean(res.authRequired);
+      if (Array.isArray(res.stamps)) {
+        currentStamps = res.stamps;
+      }
+      render();
+    }
+  }
+
+  els.openSiteBtn.addEventListener("click", openWebStamp);
+  els.loginBtn.addEventListener("click", openWebStamp);
+  els.refreshBtn.addEventListener("click", refreshLive);
+
+  els.settingsForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const hours = Math.max(1, Math.min(16, Number(els.hoursInput.value) || 8));
+    const mins = Math.max(0, Math.min(59, Number(els.minutesInput.value) || 0));
+    const nextSettings = {
+      minStartTime: els.minStartInput.value || "08:00",
+      durationMinutes: hours * 60 + mins,
+      notifyOnReady: Boolean(els.notifyInput.checked)
+    };
+    await chrome.storage.sync.set(nextSettings);
+    currentSettings = nextSettings;
+    render();
+    els.saveMsg.textContent = "Salvato!";
+    setTimeout(() => {
+      els.saveMsg.textContent = "";
+    }, 2000);
+  });
+
+  async function init() {
+    await loadCachedState();
+    refreshLive();
+    tickTimer = setInterval(render, 1000);
+  }
+
+  init();
+})();
