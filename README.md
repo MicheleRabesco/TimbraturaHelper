@@ -30,38 +30,73 @@ Estensione browser (Manifest V3 per **Chrome**, **Edge**, **Brave** e altri brow
 
 ---
 
-## Installazione
+## Installazione (passo dopo passo)
 
-### 1. Scarica l'estensione
+> L'estensione non è pubblicata sullo store: si installa in meno di 2 minuti caricando la cartella sul browser in modalità sviluppatore.
 
-**Opzione A — Scarica lo ZIP (più semplice):**
-1. Clicca sul pulsante verde **`<> Code`** in alto su questa pagina e scegli **`Download ZIP`**.
-2. Estrai il file `.zip` in una cartella fissa sul tuo PC (es. `Documenti\webstamp-countdown-extension`).
-   > ⚠️ **Importante:** non eliminare o spostare la cartella dopo l'installazione, altrimenti il browser non troverà più l'estensione.
+### Passo 1 — Scarica i file sul tuo PC
 
-**Opzione B — Con Git:**
+Scegli una delle due opzioni:
+
+#### Opzione A — Scarica lo ZIP (consigliata se non usi Git)
+1. Vai alla pagina delle [**Releases**](https://github.com/MicheleRabesco/TimbraturaHelper/releases) (oppure clicca sul pulsante verde **`<> Code`** → **`Download ZIP`** in alto su questa pagina).
+2. Scarica il file `.zip` e **estrailo** in una posizione permanente sul tuo PC (ad esempio `C:\Users\<TuoNome>\Documenti\TimbraturaHelper`).
+3. Verifica che dentro la cartella che hai estratto ci sia subito il file `manifest.json` (se Windows crea una doppia cartella `TimbraturaHelper-main\TimbraturaHelper-main`, usa quella più interna che contiene `manifest.json`).
+
+> ⚠️ **Non spostare né eliminare** questa cartella dopo aver installato l'estensione: il browser la legge direttamente da lì.
+
+#### Opzione B — Con Git
 ```bash
 git clone https://github.com/MicheleRabesco/TimbraturaHelper.git
 ```
 
-### 2. Caricala nel browser
+---
 
-1. Apri la pagina delle estensioni digitando nella barra degli indirizzi:
-   - **Google Chrome / Brave:** `chrome://extensions`
-   - **Microsoft Edge:** `edge://extensions`
-2. Attiva l'interruttore **Modalità sviluppatore** (*Developer mode*) in alto a destra (o nel menu a sinistra su Edge).
-3. Clicca su **Carica estensione non pacchettizzata** (*Load unpacked*).
-4. Seleziona la cartella estratta (quella che contiene il file `manifest.json`).
-5. *(Consigliato)* Clicca sull'icona del puzzle nella barra del browser e **fissa (pin)** l'estensione per vedere sempre il badge con il tempo rimanente.
+### Passo 2 — Carica l'estensione nel browser
+
+#### Google Chrome / Brave
+1. Apri una nuova scheda, scrivi **`chrome://extensions`** nella barra degli indirizzi e premi **Invio**.
+2. In alto a destra, attiva l'interruttore **Modalità sviluppatore** (*Developer mode*).
+3. Compariranno nuovi pulsanti in alto a sinistra: clicca su **Carica estensione non pacchettizzata** (*Load unpacked*).
+4. Seleziona la cartella dell'estensione (quella che contiene `manifest.json`) e clicca **Seleziona cartella**.
+
+#### Microsoft Edge
+1. Apri una nuova scheda, scrivi **`edge://extensions`** nella barra degli indirizzi e premi **Invio**.
+2. Nel menu a sinistra (o in basso a sinistra su finestre strette), attiva **Modalità sviluppatore** (*Developer mode*).
+3. Clicca su **Carica estensione decompressa** (*Load unpacked*) in alto.
+4. Seleziona la cartella dell'estensione (quella che contiene `manifest.json`) e clicca **Seleziona cartella**.
+
+---
+
+### Passo 3 — Fissa l'icona nella barra (consigliato)
+
+1. Clicca sull'icona a forma di **puzzle** (🧩) in alto a destra nella barra del browser.
+2. Trova **WebSTAMP Countdown** nella lista e clicca sull'icona della **puntina / occhio** per fissarla nella barra degli strumenti.
+3. Da questo momento vedrai sempre il badge con i minuti/ore rimanenti all'uscita.
+
+---
+
+### Passo 4 — Primo utilizzo
+
+1. Apri [**WebSTAMP**](https://timbratureweb.gruppoalmaviva.it/#!/) (in smart working) oppure [**HR Next - DMTL_Classic**](https://gestionepresenze-timelight.gruppoalmaviva.it/main-rest-api/main-frontend/index.html#/DMTL_Classic?functionName=DMTL_Classic) (in ufficio) ed effettua normalmente il login.
+2. Il countdown apparirà subito nella pagina e sul badge dell'estensione.
+3. Cliccando sull'icona dell'estensione puoi aprire il popup, vedere il riepilogo live e aprire **Impostazioni calcolo** per modificare eventualmente orario minimo, durata giornata o notifiche desktop.
 
 ---
 
 ## Aggiornamento
 
-Quando viene rilasciata una nuova versione:
-1. Scarica nuovamente i file (oppure esegui `git pull` nella cartella).
+Quando esce una nuova versione:
+1. Sostituisci i file nella stessa cartella (scaricando il nuovo ZIP oppure eseguendo `git pull` se hai usato Git).
 2. Apri `chrome://extensions` (o `edge://extensions`).
 3. Clicca l'icona **Aggiorna (`↻`)** sul riquadro dell'estensione.
+
+---
+
+## Risoluzione problemi
+
+- **Il badge mostra `!` rosso:** la sessione è scaduta o non hai ancora effettuato il login. Clicca sull'icona dell'estensione e accedi a WebSTAMP o HR Next.
+- **Errore "Manifest file is missing or unreadable":** hai selezionato la cartella esterna invece di quella che contiene direttamente `manifest.json`. Apri la sottocartella e riprova.
 
 ---
 
