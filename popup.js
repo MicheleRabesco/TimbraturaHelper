@@ -41,7 +41,12 @@
     hoursInput: document.getElementById("hoursInput"),
     minutesInput: document.getElementById("minutesInput"),
     notifyInput: document.getElementById("notifyInput"),
-    saveMsg: document.getElementById("saveMsg")
+    saveMsg: document.getElementById("saveMsg"),
+    autoPunchToggle: document.getElementById("autoPunchToggle"),
+    autoPunchTime: document.getElementById("autoPunchTime"),
+    autoPunchStatus: document.getElementById("autoPunchStatus"),
+    autoPunchAuthWarn: document.getElementById("autoPunchAuthWarn"),
+    autoPunchLast: document.getElementById("autoPunchLast")
   };
 
   function openWebStamp() {
@@ -131,10 +136,54 @@
     els.statusSub.textContent = `Uscita dalle ${formatTime(status.targetExit, status.hasSeconds)}`;
   }
 
+  function renderAutoPunch(autoPunch, lastAutoPunch, webAuthOk) {
+    const ap = autoPunch || { enabled: false, time: "09:00", targetAt: null };
+    els.autoPunchToggle.checked = Boolean(ap.enabled);
+    els.autoPunchTime.value = ap.time || "09:00";
+
+    if (ap.enabled && ap.targetAt) {
+      const target = new Date(ap.targetAt);
+      const now = new Date();
+      const isToday =
+        target.getFullYear() === now.getFullYear() &&
+        target.getMonth() === now.getMonth() &&
+        target.getDate() === now.getDate();
+      const dayLabel = isToday
+        ? "oggi"
+        : `domani (${String(target.getDate()).padStart(2, "0")}/${String(target.getMonth() + 1).padStart(2, "0")})`;
+      els.autoPunchStatus.textContent = `ARMATO — ${dayLabel} alle ${ap.time} (PC acceso e browser aperto)`;
+      els.autoPunchStatus.classList.add("is-armed");
+      if (webAuthOk === false) {
+        els.autoPunchAuthWarn.classList.remove("hidden");
+      } else {
+        els.autoPunchAuthWarn.classList.add("hidden");
+      }
+    } else {
+      els.autoPunchStatus.textContent = "Disattivata";
+      els.autoPunchStatus.classList.remove("is-armed");
+      els.autoPunchAuthWarn.classList.add("hidden");
+    }
+
+    if (lastAutoPunch && lastAutoPunch.message) {
+      const d = new Date(lastAutoPunch.at || Date.now());
+      const when = `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")} ${formatTime(d, false)}`;
+      els.autoPunchLast.textContent = `Ultimo esito (${when}): ${lastAutoPunch.message}`;
+      els.autoPunchLast.classList.remove("hidden");
+    } else {
+      els.autoPunchLast.classList.add("hidden");
+    }
+  }
+
   async function loadCachedState() {
     const [syncData, localData] = await Promise.all([
       chrome.storage.sync.get(DEFAULT_SETTINGS),
-      chrome.storage.local.get(["stamps", "authRequired", "activeSource"])
+      chrome.storage.local.get([
+        "stamps",
+        "authRequired",
+        "activeSource",
+        "autoPunch",
+        "lastAutoPunch"
+      ])
     ]);
     currentSettings = Object.assign({}, DEFAULT_SETTINGS, syncData);
     currentStamps = Array.isArray(localData.stamps) ? localData.stamps : [];
@@ -142,7 +191,31 @@
     activeSource = localData.activeSource || null;
     populateSettingsForm(currentSettings);
     render();
+    renderAutoPunch(localData.autoPunch, localData.lastAutoPunch, !authRequired);
   }
+
+  async function syncAutoPunchFromUi() {
+    const res = await chrome.runtime.sendMessage({
+      type: "SET_AUTOPUNCH",
+      enabled: els.autoPunchToggle.checked,
+      time: els.autoPunchTime.value || "09:00"
+    });
+    const { lastAutoPunch } = await chrome.storage.local.get("lastAutoPunch");
+    renderAutoPunch(res, lastAutoPunch, res ? res.webAuthOk : true);
+  }
+
+  els.autoPunchToggle.addEventListener("change", syncAutoPunchFromUi);
+  els.autoPunchTime.addEventListener("change", () => {
+    if (els.autoPunchToggle.checked) {
+      syncAutoPunchFromUi();
+    } else {
+      chrome.runtime.sendMessage({
+        type: "SET_AUTOPUNCH",
+        enabled: false,
+        time: els.autoPunchTime.value || "09:00"
+      });
+    }
+  });
 
   async function refreshLive() {
     const res = await chrome.runtime.sendMessage({ type: "REFRESH_STAMPS" });

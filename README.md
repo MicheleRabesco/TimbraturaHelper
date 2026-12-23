@@ -1,6 +1,6 @@
 # WebSTAMP & HR Next — Countdown Uscita
 
-**Versione attuale:** `v1.0.0` ([Changelog](CHANGELOG.md))
+**Versione attuale:** `v1.1.0` ([Changelog](CHANGELOG.md))
 
 Estensione browser (Manifest V3 per **Chrome**, **Edge**, **Brave** e altri browser Chromium) che calcola e mostra in tempo reale quanto tempo manca per poter timbrare l'uscita, sia in **smart working** che in **ufficio**.
 
@@ -12,6 +12,7 @@ Estensione browser (Manifest V3 per **Chrome**, **Edge**, **Brave** e altri brow
 - **Ufficio (`HR Next - DMTL_Classic`):** legge automaticamente le timbrature del badge dalla tab *Entrate / Uscite* e mostra una pillola con il countdown nella barra superiore di HR Next.
 - **Badge nella barra del browser:** l'icona dell'estensione mostra i minuti/ore rimanenti (es. `1h20`, `15m`, oppure `OK` in verde quando puoi uscire), visibile da qualsiasi scheda.
 - **Notifica desktop:** avviso automatico allo scoccare dell'orario di uscita (disattivabile dalle impostazioni).
+- **Auto-timbratura (a comando):** interruttore *una tantum* nel popup (disattivato di default, default `09:00`). Se lo armi e non hai ancora timbrato entro quell'ora, esegue la timbratura di ingresso su WebSTAMP e si disattiva subito dopo (richiede PC acceso, browser aperto e sessione WebSTAMP attiva).
 - **Regole personalizzabili:** dal popup dell'estensione puoi modificare l'orario minimo di inizio conteggio e la durata della giornata lavorativa.
 
 ---

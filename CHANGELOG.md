@@ -2,6 +2,11 @@
 
 Tutte le modifiche principali del progetto sono documentate in questo file, seguendo il [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] - 2026-12-23
+
+### Aggiunto
+- **Auto-timbratura (a comando):** interruttore nel popup (disattivato di default) con orario limite personalizzabile (default `09:00`). Se armato, verifica all'ora impostata che non ci siano già timbrature e, in assenza, esegue una sola timbratura di ingresso su WebSTAMP disattivandosi poi automaticamente.
+
 ## [1.0.0] - 2026-12-09
 
 ### Aggiunto

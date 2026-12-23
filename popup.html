@@ -50,6 +50,30 @@
       </div>
     </section>
 
+    <section class="autopunch-card">
+      <div class="autopunch-header">
+        <div class="autopunch-title">
+          <strong>Auto-timbratura (a comando)</strong>
+          <span class="autopunch-hint">Una volta sola, poi si disattiva</span>
+        </div>
+        <label class="switch" title="Abilita auto-timbratura">
+          <input id="autoPunchToggle" type="checkbox">
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="autopunch-controls">
+        <label class="autopunch-time-label">
+          <span>Se non timbro entro le:</span>
+          <input id="autoPunchTime" type="time" value="09:00">
+        </label>
+      </div>
+      <div id="autoPunchStatus" class="autopunch-status">Disattivata</div>
+      <div id="autoPunchAuthWarn" class="autopunch-warn hidden">
+        Attenzione: sessione WebSTAMP non attiva! Accedi prima a WebSTAMP.
+      </div>
+      <div id="autoPunchLast" class="autopunch-last hidden"></div>
+    </section>
+
     <details class="settings">
       <summary>Impostazioni calcolo</summary>
       <form id="settingsForm" class="settings-form">

@@ -1,12 +1,13 @@
 {
   "manifest_version": 3,
   "name": "WebSTAMP Countdown",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Mostra su WebSTAMP e nella barra del browser tra quanto tempo puoi timbrare l'uscita.",
   "permissions": [
     "storage",
     "alarms",
-    "notifications"
+    "notifications",
+    "cookies"
   ],
   "host_permissions": [
     "https://timbratureweb.gruppoalmaviva.it/*",
